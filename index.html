@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reading Room Management System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="light-theme">
+    <div class="app-background"></div>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar glassmorphism">
+        <div class="nav-brand">
+            <div class="brand-icon">
+                <i class="fas fa-book-open"></i>
+            </div>
+            <span>ReadRoom</span>
+        </div>
+        <div class="nav-controls">
+            <button id="theme-toggle" class="btn-icon" aria-label="Toggle Theme">
+                <i class="fas fa-moon"></i>
+            </button>
+            <button id="logout-btn" class="btn-secondary hidden" onclick="handleLogout()">
+                <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- LOGIN VIEW -->
+        <section id="view-login" class="view active">
+            <div class="login-card glassmorphism fade-in">
+                <div class="card-header">
+                    <h2>Welcome to ReadRoom</h2>
+                    <p>Select your role to sign in</p>
+                </div>
+
+                <div class="login-tabs">
+                    <button class="tab-btn active" onclick="switchLoginTab('student')">
+                        <i class="fas fa-user-graduate"></i> Student
+                    </button>
+                    <button class="tab-btn" onclick="switchLoginTab('admin')">
+                        <i class="fas fa-user-shield"></i> Admin
+                    </button>
+                </div>
+
+                <!-- Student Login Form -->
+                <form id="student-login-form" class="login-form active" onsubmit="handleStudentLogin(event)">
+                    <div class="input-group">
+                        <label for="student-name">Full Name</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="student-name" placeholder="Enter your full name" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="input-group half">
+                            <label for="student-branch">Branch</label>
+                            <div class="input-wrapper select-wrapper">
+                                <i class="fas fa-code-branch"></i>
+                                <select id="student-branch" required>
+                                    <option value="" disabled selected>Select</option>
+                                    <option value="Information Technology">Information Technology</option>
+                                    <option value="CMPN">CMPN</option>
+                                    <option value="EXTC">EXTC</option>
+                                    <option value="EXCS">EXCS</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="input-group half">
+                            <label for="student-year">Year</label>
+                            <div class="input-wrapper select-wrapper">
+                                <i class="fas fa-calendar-alt"></i>
+                                <select id="student-year" required>
+                                    <option value="" disabled selected>Select</option>
+                                    <option value="FE">FE</option>
+                                    <option value="SE">SE</option>
+                                    <option value="TE">TE</option>
+                                    <option value="BE">BE</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="input-group half">
+                            <label for="student-div">Division</label>
+                            <div class="input-wrapper select-wrapper">
+                                <i class="fas fa-users"></i>
+                                <select id="student-div" required>
+                                    <option value="" disabled selected>Select</option>
+                                    <option value="A">A</option>
+                                    <option value="B">B</option>
+                                    <option value="C">C</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="input-group half">
+                            <label for="student-roll">Roll No.</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-id-badge"></i>
+                                <input type="text" id="student-roll" placeholder="Roll No (e.g. 24101B0026)" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="handleStudentLogin(event)">
+    Check Seat Availability
+</button>
+                    <div id="student-login-error" class="error-msg"></div>
+                </form>
+
+                <!-- Admin Login Form -->
+                <form id="admin-login-form" class="login-form" onsubmit="handleAdminLogin(event)">
+                    <div class="input-group">
+                        <label for="admin-role">Role</label>
+                        <div class="input-wrapper select-wrapper">
+                            <i class="fas fa-user-tag"></i>
+                            <select id="admin-role" required>
+                                <option value="" disabled selected>Select Role</option>
+                                <option value="Admin">Admin</option>
+                                <option value="Supervisor">Supervisor</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="admin-username">Username</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-envelope"></i>
+                            <input type="text" id="admin-username" placeholder="Username (admin)" required>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="admin-password">Password</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="admin-password" placeholder="Password (admin123)" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary w-100 mt-2">
+                        <i class="fas fa-sign-in-alt"></i> Login to Dashboard
+                    </button>
+                    <div id="admin-login-error" class="error-msg"></div>
+                </form>
+            </div>
+
+            <div class="demo-notice text-center mt-3">
+                <small><i class="fas fa-info-circle"></i> For Admin demo, use <b>admin</b> / <b>admin123</b>.</small>
+            </div>
+        </section>
+
+        <!-- STUDENT DASHBOARD VIEW -->
+        <section id="view-student-dashboard" class="view">
+            <div class="dashboard-header text-center fade-in">
+                <div class="avatar-lg mx-auto">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <h2 id="student-welcome-msg" class="mt-2">Welcome, Student</h2>
+                <p>Manage your reading room session</p>
+                <div id="student-status-badge" class="status-badge inactive mt-2">
+                    <i class="fas fa-circle"></i> <span id="student-status-text">Status: Not Checked In</span>
+                </div>
+            </div>
+
+            <div class="stats-grid mt-4 fade-in delay-1">
+                <div class="stat-card glassmorphism">
+                    <div class="stat-icon purple"><i class="fas fa-couch"></i></div>
+                    <div class="stat-info">
+                        <h3>Total Seats</h3>
+                        <p id="student-total-seats">100</p>
+                    </div>
+                </div>
+                <div class="stat-card glassmorphism">
+                    <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+                    <div class="stat-info">
+                        <h3>Seats Available</h3>
+                        <p id="student-vacant-seats">100</p>
+                    </div>
+                </div>
+                <div class="stat-card glassmorphism">
+                    <div class="stat-icon crimson"><i class="fas fa-users"></i></div>
+                    <div class="stat-info">
+                        <h3>Seats Occupied</h3>
+                        <p id="student-occupied-seats">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-actions glassmorphism mt-4 text-center fade-in delay-2">
+                <h3>Session Actions</h3>
+                <p class="text-muted">Ensure you check in when you take a seat, and check out when you leave.</p>
+                <div class="action-buttons mt-4">
+                    <button id="btn-checkin" class="btn-success btn-lg" onclick="studentCheckIn()">
+                        <i class="fas fa-sign-in-alt"></i> Check In to Reading Room
+                    </button>
+                    <button id="btn-checkout" class="btn-danger btn-lg hidden" onclick="studentCheckOut()">
+                        <i class="fas fa-sign-out-alt"></i> Check Out
+                    </button>
+                    <div id="student-session-error" class="error-msg mt-3"></div>
+                </div>
+                <div id="active-session-info" class="session-info mt-3 hidden">
+                    <p><b>Checked in at:</b> <span id="session-time">--</span></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADMIN DASHBOARD VIEW -->
+        <section id="view-admin-dashboard" class="view">
+            <div class="dashboard-header d-flex justify-content-between align-items-center fade-in">
+                <div>
+                    <h2>Admin Dashboard</h2>
+                    <p class="text-muted">Real-time reading room overview</p>
+                </div>
+                <div class="refresh-section">
+                    <span class="pulse-icon"><i class="fas fa-circle text-success font-xs"></i> Live</span>
+                </div>
+            </div>
+
+            <div class="stats-grid mt-4 fade-in delay-1">
+                <div class="stat-card glassmorphism">
+                    <div class="stat-icon purple"><i class="fas fa-couch"></i></div>
+                    <div class="stat-info">
+                        <h3>Total Capacity</h3>
+                        <p id="admin-total-seats">100</p>
+                    </div>
+                </div>
+                <div class="stat-card glassmorphism">
+                    <div class="stat-icon green"><i class="fas fa-door-open"></i></div>
+                    <div class="stat-info">
+                        <h3>Vacant Seats</h3>
+                        <p id="admin-vacant-seats">100</p>
+                    </div>
+                </div>
+                <div class="stat-card glassmorphism">
+                    <div class="stat-icon crimson"><i class="fas fa-users"></i></div>
+                    <div class="stat-info">
+                        <h3>Active Students</h3>
+                        <p id="admin-occupied-seats">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-container glassmorphism mt-4 fade-in delay-2">
+                <div class="table-header d-flex justify-content-between align-items-center">
+                    <h3>Checked-in Students</h3>
+                    <div class="search-bar">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="admin-search-input" placeholder="Search students..."
+                            onkeyup="filterAdminTable()">
+                    </div>
+                </div>
+
+                <div class="table-responsive mt-3">
+                    <table class="modern-table w-100">
+                        <thead>
+                            <tr>
+                                <th>Student Details</th>
+                                <th>Class Info</th>
+                                <th>Check In</th>
+                                <th>Status</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-student-tbody">
+                            <!-- Rows injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="admin-empty-state" class="empty-state hidden text-center mt-4">
+                    <div class="empty-icon"><i class="fas fa-bed"></i></div>
+                    <p class="mt-2 text-muted">No students currently in the reading room.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="modal-overlay hidden">
+        <div class="modal glassmorphism pop-in">
+            <div class="modal-icon success">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h3 id="modal-title" class="mt-2">Success</h3>
+            <p id="modal-msg" class="text-muted mt-2">Action completed successfully.</p>
+            <button class="btn-primary mt-4 w-100 mx-auto" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <!-- Confirm Checkout Modal -->
+    <div id="confirm-modal" class="modal-overlay hidden">
+        <div class="modal glassmorphism pop-in">
+            <div class="modal-icon warning">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h3 class="mt-2">Force Checkout</h3>
+            <p class="text-muted mt-2">Are you sure you want to force checkout <strong
+                    id="confirm-student-name"></strong>?</p>
+            <div class="form-row mt-4">
+                <button class="btn-secondary half" onclick="closeConfirmModal()">Cancel</button>
+                <button class="btn-danger half" id="confirm-checkout-btn">Force Checkout</button>
+            </div>
+        </div>
+    </div>
+<script src="script.js"></script>
+
+</body>
+
+</html>
