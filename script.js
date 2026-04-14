@@ -310,6 +310,9 @@ function studentCheckOut() {
     saveSession(session);
     saveStore(store);
 
+    // ✅ Sync checkout to backend DB (updates logs table)
+    sendCheckoutToBackend(currentStudent.roll);
+
     loadStudentDashboard();
 
     showModal("Success", "You have checked out. Have a great day!");
@@ -421,9 +424,14 @@ function forceCheckout(id) {
     const store = getStore();
     const idx = store.students.findIndex(s => s.id === id);
     if (idx !== -1) {
+        const studentRoll = store.students[idx].roll;
         store.students[idx].status = 'CheckedOut';
         store.students[idx].checkOutTime = new Date().toISOString();
         saveStore(store);
+
+        // ✅ Sync force-checkout to backend DB (updates logs table)
+        sendCheckoutToBackend(studentRoll);
+
         loadAdminDashboard();
         showModal("Success", "Student manually checked out.");
     }
@@ -483,6 +491,28 @@ async function sendDataToBackend(data) {
 
     } catch (error) {
         console.error("❌ ERROR sending data:", error);
+        return false;
+    }
+}
+
+async function sendCheckoutToBackend(roll) {
+    try {
+        console.log("📡 Sending checkout to backend for roll:", roll);
+
+        const response = await fetch("http://127.0.0.1:5000/checkout", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ roll: roll })
+        });
+
+        const result = await response.json();
+        console.log("✅ Checkout backend result:", result);
+        return true;
+
+    } catch (error) {
+        console.error("❌ ERROR sending checkout:", error);
         return false;
     }
 }
